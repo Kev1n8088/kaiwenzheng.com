@@ -3,7 +3,10 @@
 <head>
 {{ partial "head.html" . }}
 </head>
-<body{{ if .IsHome }} class="home"{{ end }}>
+{{- /* Home page menu bar style comes from `header:` in content/_index.md (white | black | gray). */ -}}
+{{- $header := "gray" }}
+{{- if and .IsHome (in (slice "white" "black") .Params.header) }}{{ $header = .Params.header }}{{ end }}
+<body class="{{ if .IsHome }}home {{ end }}header-{{ $header }}">
 {{ partial "header.html" . }}
 {{ block "banner" . }}{{ end }}
 <main class="{{ block "width" . }}wrap{{ end }}">

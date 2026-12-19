@@ -45,11 +45,20 @@ a:hover { text-decoration-color: var(--strong); }
 /* ---------- header / footer ---------- */
 .bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; }
 
-.site-header { border-bottom: 1px solid var(--rule); padding-block: 1rem; }
-.site-name { font: 700 1.15rem/1.2 var(--head); letter-spacing: 0.01em; text-decoration: none; }
+/* Header bar in the page colours on every page (sits above the home banner, not over it). */
+.site-header { background: var(--bg); border-bottom: 1px solid var(--rule); padding-block: 1rem; }
+.site-name { font: 700 1.15rem/1.2 var(--head); letter-spacing: 0.01em; color: var(--strong); text-decoration: none; }
 .site-header nav { display: flex; gap: 1.25rem; font-size: 1.05rem; }
 .site-header nav a { color: var(--muted); text-decoration: none; }
 .site-header nav a:hover, .site-header nav a[aria-current] { color: var(--strong); }
+
+/* Home page only: menu over the banner (header: white / header: black in content/_index.md). */
+.header-white .site-header, .header-black .site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: transparent; border-bottom: 0; }
+.header-white .site-name, .header-white .site-header nav a { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+.header-white .site-header nav a { opacity: 0.85; }
+.header-black .site-name, .header-black .site-header nav a { color: #111; text-shadow: 0 1px 3px rgba(255, 255, 255, 0.35); }
+.header-black .site-header nav a { opacity: 0.8; }
+.header-white .site-header nav a:hover, .header-black .site-header nav a:hover { opacity: 1; }
 
 
 /* ---------- contact footer (light band, like discountmissiles) ---------- */
@@ -116,6 +125,16 @@ h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
 
 .more { margin-top: 1.25rem; }
 
+/* Now/Previously beside the Notes box on wide screens; stacked on narrow ones. */
+.overview.has-notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: 0 3rem; align-items: start; }
+.notes-box { margin-top: 2.75rem; background: var(--surface); border-left: 3px solid var(--muted); border-radius: 0 4px 4px 0; padding: 1.1rem 1.3rem 0.3rem; font-size: 0.95rem; }
+.notes-box h2 { margin: 0 0 0.7rem; font-size: 1.15rem; }
+.notes-box p { margin: 0 0 0.9rem; }
+@media (max-width: 860px) {
+  .overview.has-notes { grid-template-columns: 1fr; }
+  .notes-box { margin-top: 2rem; }
+}
+
 /* ---------- project cards ---------- */
 .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
 .card { position: relative; }
@@ -125,6 +144,9 @@ h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
 .card-gh svg { width: 22px; height: 22px; fill: var(--muted); transition: fill 0.15s; }
 .card-gh:hover svg, .card-gh:focus-visible svg { fill: var(--strong); }
 .card.has-gh .card-body { padding-right: 3rem; }
+.page-gh { display: inline-flex; line-height: 0; }
+.page-gh svg { width: 22px; height: 22px; fill: var(--muted); transition: fill 0.15s; }
+.page-gh:hover svg, .page-gh:focus-visible svg { fill: var(--strong); }
 .card .thumb { aspect-ratio: 16 / 10; overflow: hidden; background: var(--surface-2); }
 .card .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card .noimg { background: repeating-linear-gradient(135deg, var(--surface-2) 0 1px, transparent 1px 12px); }
@@ -159,8 +181,26 @@ h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
 
 .prose figure { margin: 2rem 0; }
 .prose img, .prose video { display: block; max-width: 100%; height: auto; border-radius: 3px; }
-.prose figure img, .prose figure video { margin-inline: auto; }
-.prose figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+/* Single images/videos: capped at 30rem tall (about half a portrait phone photo at full width),
+   shrinking to whichever limit (width or height) is tighter. */
+.prose figure img, .prose > video, .prose p > video { width: auto; max-height: 30rem; margin-inline: auto; }
+.prose figure video { width: auto; max-height: 30rem; margin-inline: auto; }
+.prose figcaption, .prose .cap { margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem; font-style: normal; text-align: center; }
+
+/* Side-by-side row: consecutive images in Markdown. Each .fig's flex-grow is its aspect ratio,
+   so all images in a row come out the same height. */
+.prose .figrow { display: flex; gap: 0.75rem; align-items: flex-start; margin: 2rem 0; }
+.prose .figrow .fig { min-width: 0; }
+.prose .figrow img { width: 100%; height: auto; }
+.prose .cap { display: block; }
+/* An image sharing a paragraph with text (e.g. a caption line right above it): own line, same cap. */
+.prose p > .fig { display: block; margin: 1.25rem 0; }
+.prose p > .fig img { width: auto; max-height: 30rem; margin-inline: auto; }
+/* Cropped image (?crop=…&x=…&y=…&zoom=… in Markdown): the link is a frame of aspect ratio --r,
+   at most 30rem tall like other images; the image fills it (object-fit) and crop-style.html moves/zooms it. */
+.prose a.crop { display: block; aspect-ratio: var(--r); width: min(100%, calc(30rem * var(--r))); margin-inline: auto; overflow: hidden; border-radius: 3px; background: var(--surface-2); }
+.prose .figrow a.crop { width: 100%; }
+.prose a.crop img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
 
 .prose code { font-family: var(--mono); font-size: 0.88em; background: var(--surface); padding: 0.1em 0.35em; border-radius: 3px; }
 .prose pre { font-size: 0.85rem; line-height: 1.5; padding: 1rem; border-radius: 4px; overflow-x: auto; margin: 1.5rem 0; }
@@ -182,6 +222,3 @@ h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
   .timeline li { grid-template-columns: 1fr; gap: 0.1rem; }
 }
 
-/* ---------- home: header floats over the banner ---------- */
-.home .site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; border-bottom: 0; background: linear-gradient(rgba(20,20,22,0.55), rgba(20,20,22,0)); }
-.home .site-header nav a { color: var(--text); }

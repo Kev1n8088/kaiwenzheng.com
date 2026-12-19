@@ -21,8 +21,8 @@ enableRobotsTXT = true
   url = "/projects/"
   weight = 1
 [[menus.main]]
-  name = "Notes"
-  url = "/notes/"
+  name = "Blog"
+  url = "/blog/"
   weight = 2
 [[menus.main]]
   name = "About"

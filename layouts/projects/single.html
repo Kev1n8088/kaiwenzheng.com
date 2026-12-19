@@ -6,6 +6,7 @@
     <p class="meta">
       {{- with .Params.period }}<span>{{ . }}</span>{{ end }}
       {{- range .GetTerms "tags" }}<a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+      {{- with .Params.github }}<a class="page-gh" href="{{ . }}" aria-label="GitHub repository" title="GitHub repository">{{ partial "icon-github.html" }}</a>{{ end }}
     </p>
   </header>
 

@@ -1,0 +1,3 @@
+# Old section name
+/notes /blog/ 301
+/notes/* /blog/:splat 301

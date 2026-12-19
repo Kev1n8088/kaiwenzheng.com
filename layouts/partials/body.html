@@ -2,7 +2,10 @@
 {{- if partial "is-construction.html" . }}
 <p class="construction">In construction.</p>
 {{- else }}
+{{- /* A paragraph made only of images (consecutive lines in Markdown) becomes a side-by-side row.
+       See layouts/_default/_markup/render-image.html. */ -}}
+{{- $row := `(?s)<p>((?:\s*<span class="fig" style="[^"]*">(?:[^<]|<[^/]|</[^s])*</span>)+)\s*</p>` -}}
 <div class="prose">
-{{ .Content }}
+{{ replaceRE $row `<div class="figrow">$1</div>` .Content | safeHTML }}
 </div>
 {{- end }}

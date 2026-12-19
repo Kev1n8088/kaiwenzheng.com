@@ -17,32 +17,50 @@
 {{ define "main" }}
 {{- with .Content }}<section class="intro prose">{{ . }}</section>{{ end }}
 
-{{- with .Params.now }}
-<section>
-  <h2>Now</h2>
-  {{ partial "timeline.html" . }}
-</section>
-{{- end }}
+<div class="overview{{ if .Params.notes }} has-notes{{ end }}">
+  <div>
+    {{- with .Params.now }}
+    <section>
+      <h2>Now</h2>
+      {{ partial "timeline.html" . }}
+    </section>
+    {{- end }}
+    {{- with .Params.previously }}
+    <section>
+      <h2>Previously</h2>
+      {{ partial "timeline.html" . }}
+    </section>
+    {{- end }}
+  </div>
+  {{- with .Params.notes }}
+  <aside class="notes-box">
+    <h2>Notes</h2>
+    {{- range . }}
+    <p>{{ . | markdownify }}</p>
+    {{- end }}
+  </aside>
+  {{- end }}
+</div>
 
-{{- with .Params.previously }}
-<section>
-  <h2>Previously</h2>
-  {{ partial "timeline.html" . }}
-</section>
-{{- end }}
-
+{{- /* Projects: everything marked `highlighted: true` first, then the newest others, up to 6 cards. */ -}}
 {{- with where site.RegularPages "Section" "projects" }}
+{{- $all := .ByDate.Reverse }}
+{{- $picked := where $all "Params.highlighted" true }}
+{{- $others := where $all "Params.highlighted" "!=" true }}
+{{- $n := sub 6 (len $picked) }}
+{{- if gt $n 0 }}{{ $picked = $picked | append (first $n $others) }}{{ end }}
 <section>
   <h2>Projects</h2>
-  {{ partial "project-grid.html" (first 6 .ByDate.Reverse) }}
+  {{ partial "project-grid.html" $picked }}
   <p class="more"><a href="{{ "projects/" | relURL }}">All projects →</a></p>
 </section>
 {{- end }}
 
 <section>
-  <h2>Notes</h2>
-  {{- with where site.RegularPages "Section" "notes" }}
+  <h2>Blog</h2>
+  {{- with where site.RegularPages "Section" "blog" }}
   {{ partial "post-list.html" (first 5 .ByDate.Reverse) }}
+  <p class="more"><a href="{{ "blog/" | relURL }}">All posts →</a></p>
   {{- else }}
   <p class="construction">In construction.</p>
   {{- end }}

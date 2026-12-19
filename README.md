@@ -7,16 +7,19 @@ Every push to `main` goes live in about a minute.
 
 | What | Where |
 |---|---|
-| Home page "Now" / "Previously" lists, tagline | `content/_index.md` |
+| Home page "Now" / "Previously" lists, Notes box, tagline | `content/_index.md` |
 | Home banner image | `content/banner.jpg` (or `.png`/`.webp`); striped placeholder until it exists |
 | A project | `content/projects/<name>/index.md`, images in the same folder |
-| A blog post | `content/notes/<name>/index.md` |
+| A blog post | `content/blog/<name>/index.md` |
 | About page | `content/about/index.md` |
 | Contact footer (location, GitHub, LinkedIn, YouTube, X, Turnstile site key), project group order, nav menu | `hugo.toml` |
 | Colours and fonts | `assets/css/main.css` (variables at the top); font loading in `layouts/partials/head.html` |
 
 Any page with an empty body, or with `status: construction` in its front matter,
 shows "In construction."
+
+The home page shows up to 6 project cards: every project with `highlighted: true` first
+(newest first), then the newest other projects to fill the remaining slots.
 
 ### Project front matter
 
@@ -28,7 +31,8 @@ period: "Oct 2025 – Feb 2026"   # shown on the page
 group: "Avionics"     # must match projectGroups in hugo.toml
 tags: ["RF", "PCB"]
 summary: ""             # optional one-liner on the project card
-github: https://github.com/Kev1n8088/REPO   # optional: clickable GitHub logo on the card
+github: https://github.com/Kev1n8088/REPO   # optional: GitHub logo on the card and page
+highlighted: true       # optional: shown first in the home page's project grid
 cover:                  # optional framing of cover.jpg on the card
   x: 50                 # % from left of the point to keep in view (default 50)
   y: 35                 # % from top (default 50)
@@ -51,7 +55,18 @@ links:                  # optional links at the bottom
   built site entirely. `content/projects/bldc-test-article/index.md` has a hidden reference of every
   formatting feature (links, images, video, math, code, tables, footnotes).
 - `![alt text](photo.jpg "Caption")` on its own line becomes a captioned figure. Large
-  images are resized automatically; clicking one opens the original.
+  images are resized automatically; clicking one opens the original. Single images are at
+  most 30rem (480px) tall, shrinking to whichever of width or height is the tighter limit.
+- Side by side: put images on consecutive lines with no blank line between. They form one
+  row, scaled to equal height:
+  ```
+  ![left](a.jpg "Left caption")
+  ![right](b.jpg "Right caption")
+  ```
+  A blank line between images stacks them instead.
+- Crop an image in a page like a cover: `![alt](photo.jpg?crop=16:9&x=40&y=60&zoom=1.3)`.
+  `crop` is the frame shape (`16:9`, `1:1`, `1.5`; default the image's own), `x`/`y`/`zoom`
+  work as for covers. Only for images in the page folder.
 - Math: `\( inline \)` and `$$ block $$` (LaTeX), rendered at build time with no JavaScript.
 - Raw HTML works too, e.g. `<video src="flight.mp4" controls></video>`.
 
@@ -59,7 +74,7 @@ links:                  # optional links at the bottom
 
 ```
 hugo new projects/my-project/index.md
-hugo new notes/my-post/index.md     # starts as draft: true
+hugo new blog/my-post/index.md      # starts as draft: true
 ```
 
 ## Local preview

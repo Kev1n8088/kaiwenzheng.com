@@ -1,24 +1,54 @@
 {{- /*
   Markdown images. A caption comes from the title:  ![alt text](photo.jpg "Caption text")
   Large page images are resized to 1400px wide; clicking opens the full-size original.
+
+  - An image alone in its paragraph (blank lines around it) becomes a captioned <figure>.
+  - Images on consecutive lines with no blank line between them share a paragraph; each becomes a
+    <span class="fig">, and layouts/partials/body.html turns a paragraph of only those into a
+    side-by-side row. Each image gets flex-grow = its aspect ratio, so the row's images end up
+    the same height.
+
+  Cropping, like project covers: add options after the file name, joined with & :
+    ![alt](photo.jpg?crop=16:9&x=30&y=60&zoom=1.4 "Caption")
+    crop  = frame shape, as width:height (16:9, 1:1, 3:4) or a number (1.5). Default: the image's own shape.
+    x, y  = point of the image (% from left / top) kept in view. Default 50, 50.
+    zoom  = 1 fills the frame; above 1 crops in on (x, y); below 1 shows background around it.
+  Only for images in the page folder. Clicking still opens the full uncropped original.
 */ -}}
 {{- $u := urls.Parse .Destination -}}
 {{- $img := "" -}}
 {{- if not $u.IsAbs }}{{ with .Page.Resources.Get $u.Path }}{{ $img = . }}{{ end }}{{ end -}}
+{{- $q := $u.Query -}}
+{{- $crop := dict -}}
+{{- range $k := slice "x" "y" "zoom" }}{{ with $q.Get $k }}{{ $crop = merge $crop (dict $k (float .)) }}{{ end }}{{ end -}}
+{{- $shape := $q.Get "crop" -}}
 {{- $tag := "" -}}
+{{- $ratio := 1.0 -}}
 {{- if $img -}}
   {{- $src := partial "oriented.html" $img -}}
   {{- $dims := "" -}}
   {{- if in (slice "jpeg" "png" "webp") $src.MediaType.SubType -}}
     {{- if gt $src.Width 1400 }}{{ $src = $src.Resize "1400x webp" }}{{ end -}}
     {{- $dims = printf ` width="%d" height="%d"` $src.Width $src.Height -}}
+    {{- $ratio = div (float $src.Width) $src.Height -}}
   {{- end -}}
-  {{- $tag = printf `<a href="%s"><img src="%s" alt="%s"%s loading="lazy" decoding="async"></a>` $img.RelPermalink $src.RelPermalink .PlainText $dims -}}
+  {{- $aattr := "" -}}{{- $iattr := "" -}}
+  {{- if or $shape $crop -}}
+    {{- with $shape -}}
+      {{- $p := split . ":" -}}
+      {{- if eq (len $p) 2 }}{{ $ratio = div (float (index $p 0)) (float (index $p 1)) }}{{ else }}{{ $ratio = float . }}{{ end -}}
+    {{- end -}}
+    {{- /* The link is the frame (not a span: body.html's row detection can't see nested spans). */ -}}
+    {{- $aattr = printf ` class="crop" style="--r: %.4f"` $ratio -}}
+    {{- $iattr = printf ` style="%s"` (partial "crop-style.html" $crop) -}}
+  {{- end -}}
+  {{- $tag = printf `<a href="%s"%s><img src="%s" alt="%s"%s%s loading="lazy" decoding="async"></a>` $img.RelPermalink $aattr $src.RelPermalink (.PlainText | htmlEscape) $dims $iattr -}}
 {{- else -}}
-  {{- $tag = printf `<img src="%s" alt="%s" loading="lazy" decoding="async">` .Destination .PlainText -}}
+  {{- $tag = printf `<img src="%s" alt="%s" loading="lazy" decoding="async">` .Destination (.PlainText | htmlEscape) -}}
 {{- end -}}
 {{- if .IsBlock -}}
 <figure>{{ $tag | safeHTML }}{{ with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
 {{- else -}}
-{{ $tag | safeHTML }}
+{{- /* The caption uses <i> (and plain text) on purpose: body.html's row detection relies on it. */ -}}
+<span class="fig" style="flex: {{ printf "%.4f" $ratio }} 1 0">{{ $tag | safeHTML }}{{ with .Title }}<i class="cap">{{ . | plainify }}</i>{{ end }}</span>
 {{- end -}}
