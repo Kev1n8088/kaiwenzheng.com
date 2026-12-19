@@ -1,0 +1,27 @@
+{{- /* Context: a slice of project pages. Cover = cover.* in the project folder; framing via `cover:` front matter.
+       `github:` front matter adds a GitHub logo linking to the repo. */ -}}
+<ul class="grid">
+  {{- range . }}
+  {{- $page := . }}
+  <li class="card{{ if .Params.github }} has-gh{{ end }}">
+    <a class="card-link" href="{{ .RelPermalink }}">
+      {{- with .Resources.GetMatch "cover.*" }}
+      {{- $t := partial "oriented.html" . }}
+      {{- if and (in (slice "jpeg" "png" "webp") $t.MediaType.SubType) (gt $t.Width 1600) }}{{ $t = $t.Resize "1600x webp" }}{{ end }}
+      <div class="thumb"><img src="{{ $t.RelPermalink }}" alt="" loading="lazy" decoding="async" style="{{ partial "crop-style.html" $page.Params.cover | safeCSS }}"></div>
+      {{- else }}
+      <div class="thumb noimg" aria-hidden="true"></div>
+      {{- end }}
+      <div class="card-body">
+        <h3>{{ .Title }}</h3>
+        {{- with .Params.period }}<p class="meta">{{ . }}</p>{{ end }}
+        {{- with .RawSummary }}<p class="summary">{{ . }}</p>{{ end }}
+        {{- if partial "is-construction.html" . }}<p class="meta construction-tag">In construction</p>{{ end }}
+      </div>
+    </a>
+    {{- with .Params.github }}
+    <a class="card-gh" href="{{ . }}" aria-label="GitHub repository for {{ $page.Title }}" title="GitHub repository">{{ partial "icon-github.html" }}</a>
+    {{- end }}
+  </li>
+  {{- end }}
+</ul>

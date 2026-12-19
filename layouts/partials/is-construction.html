@@ -1,0 +1,2 @@
+{{- /* True when status is construction, or the page renders no visible content ({{% comment %}} blocks don't count). */ -}}
+{{- return (or (eq .Params.status "construction") (eq (strings.TrimSpace (string .Content)) "")) -}}

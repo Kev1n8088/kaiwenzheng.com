@@ -1,0 +1,9 @@
+{{- /* Context: list of {when, what, link?} from the home page front matter. */ -}}
+<ul class="timeline">
+  {{- range . }}
+  <li>
+    <span class="when">{{ .when }}</span>
+    <span class="what">{{ with .link }}<a href="{{ . | relURL }}">{{ end }}{{ .what | markdownify }}{{ if .link }}</a>{{ end }}</span>
+  </li>
+  {{- end }}
+</ul>

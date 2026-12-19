@@ -1,0 +1,9 @@
+{{- /* Math: \( inline \), $$ block $$. Rendered to MathML at build time, so no JavaScript is shipped. */ -}}
+{{- $opts := dict "output" "mathml" "displayMode" (eq .Type "block") -}}
+{{- with try (transform.ToMath .Inner $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "Math failed to render in %s: %s" $.Page.File.Path . -}}
+  {{- else -}}
+    {{- .Value -}}
+  {{- end -}}
+{{- end -}}

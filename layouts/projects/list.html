@@ -1,0 +1,23 @@
+{{ define "width" }}wrap-wide{{ end }}
+{{ define "main" }}
+<header class="page-head">
+  <h1>{{ .Title }}</h1>
+</header>
+{{- with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+{{- $pages := .RegularPages.ByDate.Reverse }}
+{{- $groups := site.Params.projectGroups | default slice }}
+{{- range $groups }}
+{{- with where $pages "Params.group" . }}
+<section>
+  <h2>{{ (index . 0).Params.group }}</h2>
+  {{ partial "project-grid.html" . }}
+</section>
+{{- end }}
+{{- end }}
+{{- with where $pages "Params.group" "not in" $groups }}
+<section>
+  <h2>Other</h2>
+  {{ partial "project-grid.html" . }}
+</section>
+{{- end }}
+{{ end }}

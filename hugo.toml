@@ -1,0 +1,57 @@
+baseURL = "https://kaiwenzheng.com/"
+locale = "en-US"
+title = "Kaiwen Zheng"
+enableRobotsTXT = true
+
+[params]
+  description = "Kaiwen Zheng, electrical engineering at Caltech."
+  location = "Pasadena, CA"
+  github = "https://github.com/Kev1n8088"
+  linkedin = "https://www.linkedin.com/in/kaiwen-zheng-a94417301"
+  youtube = "https://www.youtube.com/@kevinzheng7373"
+  x = "https://x.com/Kev1n8088"
+  # Cloudflare Turnstile site key for the contact form (public; the secret key lives in Cloudflare).
+  turnstileSiteKey = "0x4AAAAAAG3Csj3WhxSENtcY"
+  # Order of the groups on /projects/. A project's `group` must match one of these
+  # (anything else still shows, under "Other").
+  projectGroups = ["Current", "Landers & GN&C", "Avionics", "Radar"]
+
+[[menus.main]]
+  name = "Projects"
+  url = "/projects/"
+  weight = 1
+[[menus.main]]
+  name = "Notes"
+  url = "/notes/"
+  weight = 2
+[[menus.main]]
+  name = "About"
+  url = "/about/"
+  weight = 3
+
+[taxonomies]
+  tag = "tags"
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html", "rss"]
+  taxonomy = ["html"]
+  term = ["html"]
+
+[markup.goldmark.renderer]
+  unsafe = true # allows raw HTML (e.g. <video>) inside Markdown
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [["$$", "$$"], ["\\[", "\\]"]]
+    inline = [["\\(", "\\)"]]
+[markup.highlight]
+  style = "github-dark"
+  noClasses = true
+
+[imaging.webp]
+  quality = 82
+[imaging.jpeg]
+  quality = 82

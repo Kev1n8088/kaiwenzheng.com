@@ -1,0 +1,4 @@
+{{- /* Applies a JPEG's EXIF rotation (phone photos) so resized copies aren't sideways or upside down. */ -}}
+{{- $img := . -}}
+{{- if eq $img.MediaType.SubType "jpeg" }}{{ $img = $img.Filter images.AutoOrient }}{{ end -}}
+{{- return $img -}}

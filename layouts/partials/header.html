@@ -1,0 +1,11 @@
+<header class="site-header">
+  <div class="wrap-wide bar">
+    <a class="site-name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+    <nav>
+      {{- range site.Menus.main }}
+      {{- $url := .URL | relURL }}
+      <a href="{{ $url }}"{{ if hasPrefix $.RelPermalink $url }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,12 @@
+{{- /*
+  Turns a front-matter map like {x: 30, y: 70, zoom: 1.4} into inline CSS for a cropped image.
+    x, y  = the point of the image (in % from left / top) that stays in view. Default 50, 50 (centre).
+    zoom  = 1 fills the frame; above 1 crops in on (x, y); below 1 zooms out and shows background around it.
+*/ -}}
+{{- $x := 50 -}}{{- $y := 50 -}}{{- $z := 1 -}}
+{{- with . -}}
+  {{- if isset . "x" }}{{ $x = index . "x" }}{{ end -}}
+  {{- if isset . "y" }}{{ $y = index . "y" }}{{ end -}}
+  {{- if isset . "zoom" }}{{ $z = index . "zoom" }}{{ end -}}
+{{- end -}}
+{{- return printf "object-position: %v%% %v%%; transform-origin: %v%% %v%%; transform: scale(%v);" $x $y $x $y $z -}}

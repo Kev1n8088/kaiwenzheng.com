@@ -1,0 +1,11 @@
+{{ define "main" }}
+<article>
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    {{- if and (eq .Section "notes") (not .Date.IsZero) }}
+    <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
+    {{- end }}
+  </header>
+  {{ partial "body.html" . }}
+</article>
+{{ end }}

@@ -1,0 +1,8 @@
+{{- /* Shows the page body, or "In construction." when the body is empty or status is construction. */ -}}
+{{- if partial "is-construction.html" . }}
+<p class="construction">In construction.</p>
+{{- else }}
+<div class="prose">
+{{ .Content }}
+</div>
+{{- end }}

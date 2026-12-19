@@ -1,0 +1,28 @@
+{{ define "main" }}
+<article>
+  <header class="page-head">
+    {{- with .Params.group }}<p class="kicker">{{ . }}</p>{{ end }}
+    <h1>{{ .Title }}</h1>
+    <p class="meta">
+      {{- with .Params.period }}<span>{{ . }}</span>{{ end }}
+      {{- range .GetTerms "tags" }}<a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    </p>
+  </header>
+
+  {{- with .Params.specs }}
+  <dl class="specs">
+    {{- range . }}
+    <div><dt>{{ .label }}</dt><dd>{{ .value | markdownify }}</dd></div>
+    {{- end }}
+  </dl>
+  {{- end }}
+
+  {{ partial "body.html" . }}
+
+  {{- with .Params.links }}
+  <ul class="links-list">
+    {{- range . }}<li><a href="{{ .url }}">{{ .label }}</a></li>{{ end }}
+  </ul>
+  {{- end }}
+</article>
+{{ end }}

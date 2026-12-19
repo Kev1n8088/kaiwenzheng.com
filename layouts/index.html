@@ -1,0 +1,50 @@
+{{ define "width" }}wrap-wide{{ end }}
+{{ define "banner" }}
+{{- /* Banner: put banner.jpg (or .png/.webp) next to content/_index.md; framing via `banner:` front matter there. */ -}}
+{{- $img := .Resources.GetMatch "banner.*" }}
+<section class="banner{{ if not $img }} empty{{ end }}">
+  {{- with $img }}
+  {{- $src := partial "oriented.html" . }}
+  {{- if and (in (slice "jpeg" "png" "webp") $src.MediaType.SubType) (gt $src.Width 2400) }}{{ $src = $src.Resize "2400x webp" }}{{ end }}
+  <img src="{{ $src.RelPermalink }}" alt="" fetchpriority="high" style="{{ partial "crop-style.html" $.Params.banner | safeCSS }}">
+  {{- end }}
+  <div class="wrap-wide">
+    <h1>{{ site.Title }}</h1>
+    {{- with .Params.tagline }}<p class="tagline">{{ . }}</p>{{ end }}
+  </div>
+</section>
+{{ end }}
+{{ define "main" }}
+{{- with .Content }}<section class="intro prose">{{ . }}</section>{{ end }}
+
+{{- with .Params.now }}
+<section>
+  <h2>Now</h2>
+  {{ partial "timeline.html" . }}
+</section>
+{{- end }}
+
+{{- with .Params.previously }}
+<section>
+  <h2>Previously</h2>
+  {{ partial "timeline.html" . }}
+</section>
+{{- end }}
+
+{{- with where site.RegularPages "Section" "projects" }}
+<section>
+  <h2>Projects</h2>
+  {{ partial "project-grid.html" (first 6 .ByDate.Reverse) }}
+  <p class="more"><a href="{{ "projects/" | relURL }}">All projects →</a></p>
+</section>
+{{- end }}
+
+<section>
+  <h2>Notes</h2>
+  {{- with where site.RegularPages "Section" "notes" }}
+  {{ partial "post-list.html" (first 5 .ByDate.Reverse) }}
+  {{- else }}
+  <p class="construction">In construction.</p>
+  {{- end }}
+</section>
+{{ end }}

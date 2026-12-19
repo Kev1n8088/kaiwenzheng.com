@@ -1,0 +1,24 @@
+{{- /*
+  Markdown images. A caption comes from the title:  ![alt text](photo.jpg "Caption text")
+  Large page images are resized to 1400px wide; clicking opens the full-size original.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $img := "" -}}
+{{- if not $u.IsAbs }}{{ with .Page.Resources.Get $u.Path }}{{ $img = . }}{{ end }}{{ end -}}
+{{- $tag := "" -}}
+{{- if $img -}}
+  {{- $src := partial "oriented.html" $img -}}
+  {{- $dims := "" -}}
+  {{- if in (slice "jpeg" "png" "webp") $src.MediaType.SubType -}}
+    {{- if gt $src.Width 1400 }}{{ $src = $src.Resize "1400x webp" }}{{ end -}}
+    {{- $dims = printf ` width="%d" height="%d"` $src.Width $src.Height -}}
+  {{- end -}}
+  {{- $tag = printf `<a href="%s"><img src="%s" alt="%s"%s loading="lazy" decoding="async"></a>` $img.RelPermalink $src.RelPermalink .PlainText $dims -}}
+{{- else -}}
+  {{- $tag = printf `<img src="%s" alt="%s" loading="lazy" decoding="async">` .Destination .PlainText -}}
+{{- end -}}
+{{- if .IsBlock -}}
+<figure>{{ $tag | safeHTML }}{{ with .Title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+{{- else -}}
+{{ $tag | safeHTML }}
+{{- end -}}
