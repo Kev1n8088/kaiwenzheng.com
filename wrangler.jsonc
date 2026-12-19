@@ -14,6 +14,8 @@
   // Sends contact-form messages through Cloudflare Email Routing. The recipient is the
   // CONTACT_TO secret (must be a verified Email Routing destination), so it never appears here.
   "send_email": [{ "name": "CONTACT_EMAIL" }],
+  // Keeps console logs (e.g. contact form send errors) viewable under the Worker's Logs tab.
+  "observability": { "enabled": true },
   "routes": [
     { "pattern": "kaiwenzheng.com", "custom_domain": true },
     { "pattern": "www.kaiwenzheng.com", "custom_domain": true }

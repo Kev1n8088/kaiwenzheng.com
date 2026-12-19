@@ -47,7 +47,9 @@ async function handleContact(request, env) {
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) return reply(false, "That email address doesn't look right.");
   if (message.length > LIMITS.message) return reply(false, `Please keep the message under ${LIMITS.message} characters.`);
 
-  if (!env.TURNSTILE_SECRET || !env.CONTACT_TO) return reply(false, "The contact form isn't set up yet.", 503);
+  // Tolerate stray spaces, quotes or <brackets> pasted into the secret.
+  const to = String(env.CONTACT_TO || "").trim().replace(/^["'<\s]+|["'>\s]+$/g, "");
+  if (!env.TURNSTILE_SECRET || !to) return reply(false, "The contact form isn't set up yet.", 503);
 
   const passed = await checkTurnstile(env.TURNSTILE_SECRET, form.get("cf-turnstile-response"), request.headers.get("CF-Connecting-IP"));
   if (!passed) return reply(false, "The spam check failed. Please try again.", 403);
@@ -60,7 +62,7 @@ async function handleContact(request, env) {
 
   const raw = [
     `From: "kaiwenzheng.com contact form" <${FROM}>`,
-    `To: <${env.CONTACT_TO}>`,
+    `To: <${to}>`,
     `Reply-To: ${encodeWord(name)} <${email}>`,
     `Subject: ${encodeWord(`Website message from ${name}`)}`,
     `Date: ${new Date().toUTCString()}`,
@@ -73,9 +75,16 @@ async function handleContact(request, env) {
   ].join("\r\n");
 
   try {
-    await env.CONTACT_EMAIL.send(new EmailMessage(FROM, env.CONTACT_TO, raw));
+    await env.CONTACT_EMAIL.send(new EmailMessage(FROM, to, raw));
   } catch (err) {
-    console.error("send failed:", err);
+    // Visible in Cloudflare: Workers & Pages → kaiwenzheng-com → Logs.
+    console.error(JSON.stringify({
+      event: "contact_send_failed",
+      error: String(err && err.message || err),
+      to_domain: to.split("@")[1] || "(no @ in CONTACT_TO)",
+      to_length: to.length,
+      from: FROM,
+    }));
     return reply(false, "Your message couldn't be sent right now. Please try again later.", 502);
   }
   return reply(true);
